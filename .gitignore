@@ -1,0 +1,18 @@
+# secrets
+.env
+.env.local
+.env*.local
+
+# 8.6 MB source with base64 images; the extracted public/products/*.jpg are committed instead
+products.json
+Everyday Essentials Catalog.pdf
+
+# local test output
+.compare
+
+# deps / build
+node_modules
+.next
+out
+.vercel
+*.log

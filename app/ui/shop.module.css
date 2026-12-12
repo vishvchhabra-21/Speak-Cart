@@ -1,0 +1,217 @@
+.app {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+}
+
+.bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: var(--base);
+}
+
+.blobA,
+.blobB,
+.blobC {
+  position: absolute;
+  width: 90vmax;
+  height: 90vmax;
+  border-radius: 50%;
+  will-change: transform;
+}
+
+.blobA {
+  top: -45vmax;
+  left: -35vmax;
+  background: radial-gradient(circle, var(--lavender) 0%, rgba(220, 217, 242, 0) 65%);
+  animation: driftA 26s ease-in-out infinite alternate;
+}
+
+.blobB {
+  top: -10vmax;
+  right: -50vmax;
+  background: radial-gradient(circle, var(--mist) 0%, rgba(213, 228, 240, 0) 65%);
+  animation: driftB 32s ease-in-out infinite alternate;
+}
+
+.blobC {
+  bottom: -55vmax;
+  left: -15vmax;
+  background: radial-gradient(circle, var(--blush) 0%, rgba(243, 221, 230, 0) 65%);
+  animation: driftC 29s ease-in-out infinite alternate;
+}
+
+@keyframes driftA {
+  to {
+    transform: translate(18vmax, 14vmax);
+  }
+}
+
+@keyframes driftB {
+  to {
+    transform: translate(-16vmax, 18vmax);
+  }
+}
+
+@keyframes driftC {
+  to {
+    transform: translate(14vmax, -16vmax);
+  }
+}
+
+.frame {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(165deg, var(--header) 0, var(--paper) 240px);
+}
+
+@media (min-width: 520px) {
+  .frame {
+    height: calc(100dvh - 32px);
+    margin-block: 16px;
+    border: 1px solid var(--glass-border);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-lift);
+  }
+}
+
+.main {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+
+/* Both screens stay mounted so the shop keeps its search, filters and scroll while the AI is open. */
+.pane {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scroll-thumb) transparent;
+}
+
+.pane[hidden] {
+  display: none;
+}
+
+.aiPane {
+  background: radial-gradient(ellipse at 50% 0%, var(--blush), transparent 45%);
+  animation: open var(--mid) var(--ease) both;
+}
+
+@keyframes open {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.shelf {
+  position: relative;
+  padding: 10px 0 calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--edge);
+  background: var(--surface);
+  box-shadow: 0 -5px 24px rgba(30, 27, 38, 0.04);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.bubble {
+  padding: 5px 19px 5px 6px;
+  border-radius: var(--r-pill);
+  background: var(--ink);
+  color: var(--surface);
+  font: 600 15px var(--display);
+  letter-spacing: -0.025em;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 5px 16px #5e3db238;
+  transition: transform var(--fast) var(--ease);
+}
+
+.bubble [data-size="md"] {
+  --size: 46px;
+}
+
+.bubble:active {
+  transform: scale(0.97);
+}
+
+.toTop {
+  position: absolute;
+  right: var(--gutter);
+  width: var(--tap);
+  height: var(--tap);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--accent);
+  background: var(--accent-soft);
+  animation: open var(--mid) var(--ease) both;
+}
+
+.dock {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .dock {
+    display: flex;
+    flex-direction: column;
+    width: 360px;
+    height: calc(100dvh - 32px);
+    margin-top: 16px;
+    border-radius: var(--r-lg);
+    background: var(--glass-strong);
+    outline-offset: 4px;
+  }
+
+  .mobileOnly {
+    display: none;
+  }
+}
+
+.dockTitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 700 20px var(--display);
+  letter-spacing: -0.04em;
+  padding: 22px;
+  border-bottom: 1px solid var(--edge);
+}
+
+.dockTitle span {
+  margin-left: auto;
+  min-width: 30px;
+  padding: 5px;
+  text-align: center;
+  font-size: 14px;
+  border-radius: var(--r-pill);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.dockBody {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px;
+  scrollbar-width: thin;
+}

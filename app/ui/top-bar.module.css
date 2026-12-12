@@ -1,0 +1,142 @@
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: calc(12px + env(safe-area-inset-top)) var(--gutter) 10px;
+  position: relative;
+  z-index: 5;
+}
+
+.mark {
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+@media (max-width: 390px) {
+  .mark {
+    font-size: 20px;
+    gap: 5px;
+  }
+  .mark svg {
+    width: 28px;
+  }
+  .compact {
+    font-size: 18px;
+    gap: 4px;
+  }
+}
+
+@media (max-width: 365px) {
+  .mark {
+    font-size: 21px;
+    gap: 4px;
+  }
+  .mark svg {
+    width: 26px;
+  }
+  .compact {
+    font-size: 0;
+    gap: 0;
+  }
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.lang {
+  display: inline-flex;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  margin-right: 2px;
+}
+
+.lang button {
+  min-width: var(--tap);
+  height: var(--tap);
+  border-radius: var(--r-pill);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.lang button[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 3px var(--surface);
+}
+
+.icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: 50%;
+}
+
+.icon:hover {
+  background: var(--line);
+}
+
+.theme {
+  color: var(--accent);
+  margin-right: 2px;
+}
+
+.theme svg {
+  transition: transform var(--mid) var(--ease);
+}
+
+.theme:hover svg {
+  transform: rotate(18deg);
+}
+
+.cart {
+  color: var(--surface);
+  background: var(--ink);
+}
+
+.cart:hover {
+  background: var(--accent);
+}
+
+.icon[aria-pressed="false"] {
+  color: var(--ink-mute);
+}
+
+.badge {
+  position: absolute;
+  top: -3px;
+  right: -4px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: var(--r-pill);
+  background: #bc296f;
+  box-shadow: 0 0 0 2px var(--paper);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  animation: bump var(--mid) var(--ease);
+}
+
+@keyframes bump {
+  from {
+    transform: scale(0.6);
+  }
+  to {
+    transform: scale(1);
+  }
+}

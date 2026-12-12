@@ -1,0 +1,74 @@
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+}
+
+.root[data-open="true"] {
+  pointer-events: auto;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(30, 27, 38, 0.28);
+  opacity: 0;
+  transition: opacity var(--mid) var(--ease);
+}
+
+.root[data-open="true"] .backdrop {
+  opacity: 1;
+}
+
+.panel {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: min(100%, 480px);
+  max-height: 86dvh;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  background: var(--paper);
+  transform: translate(-50%, 100%);
+  transition: transform var(--mid) var(--ease);
+  outline: none;
+}
+
+.root[data-open="true"] .panel {
+  transform: translate(-50%, 0);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px 10px 22px;
+  border-bottom: 1px solid var(--edge);
+}
+
+.title {
+  font: 700 20px var(--display);
+  letter-spacing: -0.04em;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+}
+
+.close:hover {
+  background: var(--line);
+}
+
+.body {
+  overflow-y: auto;
+  padding: 16px var(--gutter) calc(18px + env(safe-area-inset-bottom));
+  overscroll-behavior: contain;
+}

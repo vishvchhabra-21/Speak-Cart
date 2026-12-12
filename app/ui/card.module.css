@@ -1,0 +1,182 @@
+.card {
+  container-type: inline-size;
+  flex: none;
+  min-width: 0;
+  width: var(--card-width, 176px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  box-shadow: var(--lift);
+  scroll-snap-align: start;
+  scroll-margin-block: 10px;
+}
+
+/* Tie the short reveal to the actual viewport, without intercepting swipes or wheel events. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .card:not(.skeleton) {
+      animation: rise linear both;
+      animation-timeline: view(block);
+      animation-range: entry 0% entry 38%;
+    }
+  }
+}
+
+.art {
+  position: relative;
+  aspect-ratio: 1 / 0.95;
+  border-radius: var(--r-sm);
+  overflow: hidden;
+  background: var(--photo);
+  isolation: isolate;
+}
+
+.art img {
+  transition: transform var(--mid) var(--ease);
+}
+
+@media (hover: hover) {
+  .card:hover .art img {
+    transform: scale(1.05);
+  }
+  .add:hover:not(:disabled) {
+    background: var(--accent);
+  }
+}
+
+.number {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #1e1b26;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.name {
+  padding: 0 4px;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.38;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.76em;
+}
+
+.inCart {
+  position: absolute;
+  bottom: 6px;
+  right: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--surface);
+  padding: 3px 8px;
+  border-radius: var(--r-pill);
+}
+
+.foot {
+  margin-top: auto;
+  padding: 0 1px 1px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+  flex-wrap: wrap;
+}
+
+.price {
+  font-weight: 800;
+  font-size: 16px;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+
+.add {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: var(--tap);
+  min-width: var(--tap);
+  padding: 0 10px;
+  border-radius: var(--r-sm);
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 13px;
+  font-weight: 700;
+  justify-content: center;
+  transition: transform var(--fast) var(--ease);
+}
+
+@container (max-width: 150px) {
+  .add span {
+    display: none;
+  }
+  .price {
+    font-size: 14px;
+  }
+}
+
+.add:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.skeleton {
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+.skeleton .art {
+  background: var(--paper);
+}
+
+.lineLong,
+.lineShort {
+  display: block;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--line);
+}
+
+.lineLong {
+  width: 90%;
+  margin-top: 4px;
+}
+
+.lineShort {
+  width: 50%;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0.25;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes shimmer {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}

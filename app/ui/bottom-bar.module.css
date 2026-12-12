@@ -1,0 +1,110 @@
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 8px calc(12px + env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-top: 1px solid var(--edge);
+  box-shadow: 0 -5px 24px rgba(30, 27, 38, 0.04);
+  position: relative;
+  z-index: 5;
+}
+
+.side {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: 50%;
+}
+
+.side:hover {
+  background: var(--line);
+}
+
+.pill {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--r-pill);
+  background: var(--paper);
+  border: 1px solid var(--edge);
+}
+
+.talk {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap);
+  padding-left: 14px;
+  border-radius: var(--r-pill);
+}
+
+.talkText {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 380px) {
+  .talk > [aria-hidden="true"] {
+    display: none;
+  }
+}
+
+.round {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.ghost {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: 50%;
+  color: var(--ink-soft);
+}
+
+.ghost:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: var(--tap);
+  border: 0;
+  background: transparent;
+  padding: 0 4px 0 14px;
+  font-size: 16px;
+  outline: none;
+}
+
+.pill:focus-within {
+  box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.35);
+}
+
+.count {
+  font-size: 12px;
+  color: var(--ink-mute);
+  font-variant-numeric: tabular-nums;
+}

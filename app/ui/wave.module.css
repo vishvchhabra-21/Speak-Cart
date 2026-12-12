@@ -1,0 +1,41 @@
+.wave {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+}
+
+.bar {
+  width: 3px;
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(var(--violet), var(--magenta));
+  transform: scaleY(0.25);
+  transform-origin: center;
+  opacity: 0.55;
+}
+
+.wave[data-phase="listening"] .bar,
+.wave[data-phase="speaking"] .bar {
+  opacity: 1;
+  animation: bounce 0.9s ease-in-out infinite;
+}
+
+.wave[data-phase="thinking"] .bar {
+  opacity: 0.8;
+  animation: bounce 1.8s ease-in-out infinite;
+}
+
+.wave[data-phase="error"] .bar {
+  opacity: 0.25;
+}
+
+@keyframes bounce {
+  0%,
+  100% {
+    transform: scaleY(0.25);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
