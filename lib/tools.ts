@@ -48,7 +48,7 @@ export const tools: OpenAI.Chat.Completions.ChatCompletionTool[] = [
     function: {
       name: "search_sections",
       description:
-        "Build a catalogue in ONE call: searches several sections at once (e.g. Beachwear, Footwear, Sun care for a trip). Returns up to 3 products per section.",
+        "Build a catalogue in ONE call: searches several sections at once (e.g. Casual outfits, Footwear, Travel essentials for a trip). Returns up to 3 products per section.",
       parameters: {
         type: "object",
         properties: {
@@ -59,7 +59,7 @@ export const tools: OpenAI.Chat.Completions.ChatCompletionTool[] = [
             items: {
               type: "object",
               properties: {
-                title: { type: "string", description: "Short section title shown to the shopper, e.g. 'Beachwear'." },
+                title: { type: "string", description: "Short section title shown to the shopper, e.g. 'Casual outfits'." },
                 query: { type: "string", description: "Short English keywords for this section." },
                 category: { type: "string", enum: categoryNames },
                 max_price: { type: "number" },

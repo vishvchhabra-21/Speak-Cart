@@ -134,6 +134,37 @@ const index: IndexedProduct[] = products.map((p) => ({
   gender: detectGender(p),
 }));
 
+// Keyword weights: a word found in few products ("steel", "kurti") says more about what the shopper wants than a word
+// found in many ("men", "set", "water"). Rare words get more weight, so the specific part of a query decides the ranking.
+const TOKEN_FIELDS: Field[] = ["name", "type", "keywords", "category", "store"];
+const docFreq = new Map<string, number>();
+for (const it of index) {
+  const seen = new Set<string>();
+  for (const field of TOKEN_FIELDS) for (const t of it.fields[field]) seen.add(t);
+  for (const t of seen) docFreq.set(t, (docFreq.get(t) ?? 0) + 1);
+}
+
+// Rarity from 0.3 (in nearly every product) up to about 6.7 (in one product). Words not in the catalog count as rare.
+const rarity = (token: string) => Math.max(0.3, Math.log((index.length + 1) / ((docFreq.get(token) ?? 0) + 1)));
+
+// Who it's for is common in the catalog but never a detail: "running shoes men" must not return women's shoes.
+const WHO_WORDS = new Set(["men", "man", "women", "woman", "lady", "ladie", "girl", "boy", "kid"]);
+const WHO_RARITY = 2.5;
+
+// A synonym is another way to say the word, so a word known only through its synonym borrows the synonym's rarity.
+function tokenRarity(token: string): number {
+  if (WHO_WORDS.has(token)) return Math.max(rarity(token), WHO_RARITY);
+  if (docFreq.has(token) || !SYNONYMS[token]) return rarity(token);
+  return Math.max(...SYNONYMS[token].map((s) => rarity(stem(s))));
+}
+
+// Weights for one query, scaled to average 1 so a one-word query and the phrase bonus behave as before.
+export function keywordWeights(tokens: string[]): number[] {
+  const raw = tokens.map(tokenRarity);
+  const mean = raw.reduce((a, b) => a + b, 0) / (raw.length || 1);
+  return raw.map((r) => r / mean);
+}
+
 function tokenScore(item: IndexedProduct, token: string): number {
   let best = 0;
   for (const field of Object.keys(FIELD_WEIGHTS) as Field[]) {
@@ -153,19 +184,20 @@ function tokenScore(item: IndexedProduct, token: string): number {
   return best;
 }
 
-function scoreItem(item: IndexedProduct, tokens: string[], phrase: string): number {
+function scoreItem(item: IndexedProduct, tokens: string[], weights: number[], phrase: string): number {
   if (tokens.length === 0) return 0;
   let total = 0;
   let matched = 0;
-  for (const token of tokens) {
+  tokens.forEach((token, i) => {
     let s = tokenScore(item, token);
     if (s === 0 && SYNONYMS[token]) {
       for (const syn of SYNONYMS[token]) s = Math.max(s, tokenScore(item, stem(syn)) * 0.7);
     }
-    if (s > 0) matched++;
-    total += s;
-  }
+    if (s > 0) matched += weights[i];
+    total += s * weights[i];
+  });
   if (matched === 0) return 0;
+  // Coverage is weighted too: missing the rare word hurts more than missing a common one.
   const coverage = matched / tokens.length;
   let score = total * (0.4 + 0.6 * coverage * coverage);
   if (phrase.length > 3 && item.phrases.includes(phrase)) score += 4;
@@ -181,11 +213,14 @@ const KEEP_SHARE = 0.5;
 
 export function searchProducts(params: SearchParams): SearchResult {
   const tokens = [...new Set(tokenize(params.query ?? ""))];
+  const weights = keywordWeights(tokens);
   const phrase = normalize(params.query ?? "").replace(/\s+/g, " ").trim();
   let category = resolveCategory(params.category);
   const min = Number.isFinite(params.min_price) ? Number(params.min_price) : 0;
   const max = Number.isFinite(params.max_price) && Number(params.max_price) > 0 ? Number(params.max_price) : Infinity;
-  const gender = params.gender === "men" || params.gender === "women" ? params.gender : undefined;
+  // The shopper's words can say who it's for ("running shoes men") even when the model left the gender filter out.
+  const said = tokens.includes("women") || tokens.includes("woman") ? "women" : tokens.includes("men") || tokens.includes("man") ? "men" : undefined;
+  const gender = params.gender === "men" || params.gender === "women" ? params.gender : said;
   const limit = clampLimit(params.limit);
 
   const everywhere = index
@@ -195,7 +230,7 @@ export function searchProducts(params: SearchParams): SearchResult {
       if (gender && it.gender !== "unisex" && it.gender !== gender) return false;
       return true;
     })
-    .map((it) => ({ it, score: tokens.length ? scoreItem(it, tokens, phrase) : 1 }))
+    .map((it) => ({ it, score: tokens.length ? scoreItem(it, tokens, weights, phrase) : 1 }))
     .filter((x) => x.score > 0);
 
   let scored = category ? everywhere.filter((x) => x.it.product.category === category) : everywhere;
@@ -234,3 +269,4 @@ export function searchProducts(params: SearchParams): SearchResult {
     appliedCategory: category,
   };
 }
+

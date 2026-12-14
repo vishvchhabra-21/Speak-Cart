@@ -12,6 +12,7 @@ interface Props {
   onLang: (lang: Lang) => void;
   onVoice: () => void;
   onCart: () => void;
+  onBack?: () => void;
 }
 
 function ThemeButton({ lang }: { lang: Lang }) {
@@ -40,17 +41,25 @@ function ThemeButton({ lang }: { lang: Lang }) {
   );
 }
 
-export function TopBar({ lang, voice, count, onLang, onVoice, onCart }: Props) {
+export function TopBar({ lang, voice, count, onLang, onVoice, onCart, onBack }: Props) {
+  const text = textFor(lang);
   return (
     <header className={css.bar}>
-      <span className={voice === undefined ? css.mark : `${css.mark} ${css.compact}`}>
-        <svg width="34" height="36" viewBox="0 0 34 36" aria-hidden="true">
-          <path d="M10 12V9a7 7 0 0 1 14 0v3" fill="none" stroke="currentColor" strokeWidth="3" />
-          <path d="M7 9h20q4 0 4.4 4l1.3 15q.4 6-6 6H7.3q-6.4 0-6-6l1.3-15Q3 9 7 9" fill="var(--accent)" />
-          <path d="M17 13q1 7 8.5 8.5Q18 23 17 30q-1-7-8.5-8.5Q16 20 17 13" fill="var(--surface)" />
-        </svg>
-        SpeakCart
-      </span>
+      {onBack ? (
+        <button type="button" className={css.back} onClick={onBack} aria-label={text.backToShop}>
+          <Icon name="prev" size={20} />
+          {text.shop}
+        </button>
+      ) : (
+        <span className={css.mark}>
+          <svg width="34" height="36" viewBox="0 0 34 36" aria-hidden="true">
+            <path d="M10 12V9a7 7 0 0 1 14 0v3" fill="none" stroke="currentColor" strokeWidth="3" />
+            <path d="M7 9h20q4 0 4.4 4l1.3 15q.4 6-6 6H7.3q-6.4 0-6-6l1.3-15Q3 9 7 9" fill="var(--accent)" />
+            <path d="M17 13q1 7 8.5 8.5Q18 23 17 30q-1-7-8.5-8.5Q16 20 17 13" fill="var(--surface)" />
+          </svg>
+          SpeakCart
+        </span>
+      )}
       <div className={css.actions}>
         <div className={css.lang} role="group" aria-label="Language">
           <button type="button" aria-pressed={lang === "en-IN"} onClick={() => onLang("en-IN")} aria-label="English">

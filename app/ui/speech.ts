@@ -40,7 +40,7 @@ export function speak(text: string, lang: Lang, onEnd: () => void): boolean {
   stopSpeech();
   const u = new SpeechSynthesisUtterance(spoken(text, lang));
   u.lang = lang;
-  u.rate = 1.3;
+  u.rate = 1.15;
   const voice = pickVoice(lang);
   if (voice) u.voice = voice;
   const finish = () => {

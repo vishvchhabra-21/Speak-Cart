@@ -1,4 +1,4 @@
-# SpeakCart - Project Context
+﻿# SpeakCart - Project Context
 
 AI voice shopping assistant. The shopper talks (or types), the AI recommends real catalog products, asks short follow-up questions to narrow down, and builds the cart.
 
@@ -134,6 +134,11 @@ Other free hosts considered:
   - Partial word matches get half weight.
   - Bonus when the whole phrase matches.
   - Products matching more of the query words rank higher.
+- **Keyword weights (`keywordWeights`):** each word in the query also gets a weight from how rare it is in the catalog (`ln((products+1)/(products containing the word+1))`, counted over name, type, keywords, category and store).
+  - Weights are scaled to average 1 per query, so a one-word query and the phrase bonus behave as before. The weight multiplies the field score, and coverage ("how much of the query matched") is weighted too, so missing the rare word hurts more than missing a common one.
+  - "Who it's for" words (men, women, girl...) are common in the catalog but never a detail, so they get a floor weight. A men/women word in the query also acts as the gender filter when the model left it out.
+  - Why: "moisturizer for dry skin" ranked a hair oil 5th because "skin" and "dry" counted like "moisturizer". Now it drops out of the top results and "women kurti set" finds more kurta sets. Effect is modest because most catalog words have similar frequency; the point is fewer wrong top picks, so the AI needs fewer searches.
+  - Speed: about 1.3 ms per search (index and word counts are built once at startup).
 - Helpers:
   - "t-shirt", "tshirt", "tee" are treated the same.
   - Simple plural handling (shoes = shoe).
@@ -163,6 +168,8 @@ Other free hosts considered:
   - Why: the old "ask 5-7 questions first" rule felt slow and unintelligent in testing.
 - **One item type** ("running shoes"): 4-6 options.
 - **Trip, event or life need** ("5 day Goa trip", "puppy", "gift for dad"): a catalogue of 3-5 sections (2 for pets), e.g. Beachwear, Casual outfits, Footwear, Sun care, Travel. Covers both people when asked, and thinks about quantity for the number of days.
+- **Places** ("Manali", "Goa"): the AI quietly uses its own knowledge of what people usually do there to pick sections, without announcing the guess, and always mixes in everyday sections (casual outfits, footwear, travel bits).
+  - Why: after the prompt used a Goa/beach example, the AI pushed beach items for every trip. Prompt and tool examples are now neutral (work trip, puppy) and the prompt says never to assume a theme the shopper didn't imply.
 - **"More options"**: new products only (skip_shown), never repeats.
 - No "bestselling" or "popular" claims, since the catalog has no such data.
 - The category list in the prompt shows up to 5 product types per category, so the AI knows what exists (e.g. pets: dog food, cat food, toys only).
@@ -292,7 +299,7 @@ Two layers so the AI keeps context across 5-7 follow-up questions:
 - **Layout: a normal shop with an AI bubble (owner's request).**
   - Shop screen (`store.tsx`): search, photo-based department shortcuts, category chips, result count, sort, 2-column grid and "Show more" (24 at a time).
   - The purple-pink "Ask SpeakCart AI" orb has its own bottom bar so it never covers products. The empty-search button opens the assistant with the search as a message.
-  - Assistant screen: the voice/chat view (orb, big reply, numbered cards, chips) with the bottom bar. The bag button goes back to the shop.
+  - Assistant screen: the voice/chat view (orb, big reply, numbered cards, chips) with the bottom bar. A labelled "Shop" pill replaces the logo in the top bar while the AI is open (plus the bag button in the bottom bar), so the way back to manual shopping is always obvious.
   - Both screens stay mounted, so the shop keeps its search, filters and scroll while the AI is open.
   - Closing the assistant stops the mic and speech. A running request continues: the bubble shows the thinking swirl, the cart toast still appears, but the reply isn't spoken.
   - The voice toggle shows in the top bar only while the assistant is open.
@@ -337,7 +344,7 @@ Two layers so the AI keeps context across 5-7 follow-up questions:
   - **Ends after 2.5s of silence** (own timer), max 30s per turn. Why: the browser's default ended after about 1s of pause and cut shoppers off.
   - Errors in plain words (blocked mic, no speech, no network...). Typing always works.
   - Waveform is CSS only, so there is no second microphone stream.
-- **Text to speech** (`speech.ts`): `speechSynthesis` at 1.3× for both languages, cancel before speaking, prefers an en-IN / hi-IN voice, Hindi voice when the reply is in Devanagari.
+- **Text to speech** (`speech.ts`): `speechSynthesis` at 1.15× for both languages (owner lowered it from 1.3×), cancel before speaking, prefers an en-IN / hi-IN voice, Hindi voice when the reply is in Devanagari.
   - "Rs 499" is spoken as "499 rupees" / "499 रुपये".
   - Unlocked by the first tap (browsers block audio before that). Respects the voice toggle. Tapping the orb or mic stops speech.
   - Replies are also shown as text in an `aria-live` region.
@@ -366,7 +373,7 @@ Two layers so the AI keeps context across 5-7 follow-up questions:
 
 ## 14. Testing
 
-- `npm test`: Node's built-in test runner, no extra libraries (56 tests).
+- `npm test`: Node's built-in test runner, no extra libraries (59 tests).
 - `scripts/try-catalog.ts`: live checks for Goa trip, puppy, t-shirt (no questions first), "more options" and gift for dad.
 - `scripts/try-chat.mjs` now counts problems automatically: fake cart claims, prices not on any card or cart, and errors.
   - Covers search, cart, memory (including junk filters), rate limit, tools, search cap and reply parsing.
@@ -446,7 +453,7 @@ tests/                unit tests
 ## 16. Status
 
 - **Backend: done.**
-  - 56/56 unit tests pass, type check clean, production build OK.
+  - 59/59 unit tests pass, type check clean, production build OK.
   - Groq gpt-oss-120b first, NVIDIA as backup.
   - Final live run (reasoning on): 0 errors, accurate products and prices, follow-up questions work, memory clean, cart actions correct, Hindi works.
 - **Frontend: done.**
@@ -456,6 +463,7 @@ tests/                unit tests
 - Known limits:
   - Search ranking is still keyword-based, so very vague requests ("daily essentials") return few or loose matches.
   - Speed on the free tier: a single turn is 1.5-7s, but back-to-back turns hit Groq's 8k tokens/minute limit and fall to NVIDIA (15-35s). A paid Groq tier (or fewer reasoning tokens) is the real fix.
-  - Speech synthesis speed (`u.rate = 1.3` in `speech.ts`) is requested in the browser, but phone TTS engines do not reliably speed up to 1.3×.
+  - Speech synthesis speed (`u.rate = 1.15` in `speech.ts`) is requested in the browser, but phone TTS engines do not always honour it exactly.
   - Browser `SpeechRecognition` requires HTTPS on phones and has limited support in Chrome on iOS (no server-side STT fallback yet).
   - "Add two t-shirts" may pick two different t-shirts instead of 2 of the same one.
+

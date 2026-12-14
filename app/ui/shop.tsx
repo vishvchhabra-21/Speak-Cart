@@ -362,6 +362,7 @@ export function Shop({ items, categories }: Props) {
           onLang={(lang: Lang) => update({ lang })}
           onVoice={toggleVoice}
           onCart={openCart}
+          onBack={ai ? closeAi : undefined}
         />
 
         <main className={css.main}>

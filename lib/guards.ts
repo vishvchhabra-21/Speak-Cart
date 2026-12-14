@@ -19,7 +19,7 @@ export const wantsCartChange = (message: string): boolean =>
   CART_INTENT.test(message) && (!BROWSE_MORE.test(message) || EXPLICIT_ADD.test(message));
 
 const CATALOGUE_NEED =
-  /\b(trip|travel|travell?ing|vacation|holiday|tour|trek|packing|pack for|puppy|puppies|kitten|new (dog|cat|pet)|baby|newborn|hostel|college|moving|new (home|house|flat)|wedding|party|picnic|camping|essentials|starter|kit|gifts?)\b|यात्रा|ट्रिप|घूमने|पैकिंग|पिल्ला|बच्चे|शादी|पार्टी|ज़रूरी चीज़ें/i;
+  /\b(trip|travel|travell?ing|vacation|holiday|tour|trek|packing|pack for|puppy|puppies|kitten|new (dog|cat|pet)|baby|newborn|hostel|college|moving|new (home|house|flat)|wedding|party|picnic|camping|essentials|starter|kit|gifts?|(going|heading|flying|visiting|off) to|\d+[- ]days?)\b|यात्रा|ट्रिप|घूमने|पैकिंग|पिल्ला|बच्चे|शादी|पार्टी|ज़रूरी चीज़ें/i;
 
 // Trips, pets, events and "essentials" need a small catalogue with sections, not one product type.
 export const wantsCatalogue = (message: string): boolean => CATALOGUE_NEED.test(message);

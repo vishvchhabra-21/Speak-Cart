@@ -42,7 +42,7 @@ test("asking for more options is browsing, not a cart change", () => {
 });
 
 test("wantsCatalogue spots trips, pets, events and gifts", () => {
-  for (const m of ["Suggest items for a 5 day Goa trip", "something for my puppy", "gift for my dad", "गोवा ट्रिप की पैकिंग में मदद करो"]) {
+  for (const m of ["Suggest items for a 5 day Goa trip", "I am going to Manali for 5 days", "something for my puppy", "gift for my dad", "गोवा ट्रिप की पैकिंग में मदद करो"]) {
     assert.ok(wantsCatalogue(m), m);
   }
   for (const m of ["I want a t-shirt", "steel water bottle under 600"]) {

@@ -26,24 +26,36 @@
   .mark svg {
     width: 28px;
   }
-  .compact {
+}
+
+@media (max-width: 350px) {
+  .mark {
     font-size: 18px;
     gap: 4px;
   }
+  .mark svg {
+    width: 24px;
+  }
 }
 
-@media (max-width: 365px) {
-  .mark {
-    font-size: 21px;
-    gap: 4px;
-  }
-  .mark svg {
-    width: 26px;
-  }
-  .compact {
-    font-size: 0;
-    gap: 0;
-  }
+/* Shown instead of the logo while the AI is open, so the way back to shopping is always visible. */
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: var(--tap);
+  padding: 0 16px 0 10px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  color: var(--accent);
+  font: 700 15px var(--display);
+  letter-spacing: -0.02em;
+  box-shadow: var(--lift);
+}
+
+.back:hover {
+  background: var(--accent-soft);
 }
 
 .actions {

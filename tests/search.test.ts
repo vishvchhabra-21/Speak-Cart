@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { searchProducts, tokenize } from "../lib/search.ts";
+import { keywordWeights, searchProducts, tokenize } from "../lib/search.ts";
 import { products, resolveCategory } from "../lib/catalog.ts";
 
 test("catalog loads without images", () => {
@@ -84,3 +84,26 @@ test("resolveCategory matches loosely", () => {
   assert.equal(resolveCategory("baby"), "Baby Care");
   assert.equal(resolveCategory(""), undefined);
 });
+
+test("rare keywords weigh more than common ones, and weights average 1", () => {
+  const [kurti, set] = keywordWeights(["kurti", "set"]);
+  assert.ok(kurti > set);
+  const w = keywordWeights(["steel", "water", "bottle"]);
+  assert.ok(Math.abs(w.reduce((a, b) => a + b, 0) / w.length - 1) < 1e-9);
+  assert.deepEqual(keywordWeights(["shoe"]), [1]);
+  assert.deepEqual(keywordWeights([]), []);
+});
+
+test("the rare word decides the ranking: a hair oil is not a top moisturiser", () => {
+  const r = searchProducts({ query: "moisturizer for dry skin", limit: 5 });
+  assert.ok(r.products.length > 0);
+  assert.ok(r.products.every((p) => !/hair oil/i.test(p.name)));
+});
+
+test("who it's for in the words filters the other gender even without the gender filter", () => {
+  const r = searchProducts({ query: "running shoes men", limit: 10 });
+  assert.ok(r.products.length > 0);
+  assert.ok(r.products.every((p) => !/\bwomen/i.test(p.name)));
+});
+
+

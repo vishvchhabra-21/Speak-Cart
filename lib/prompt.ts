@@ -26,7 +26,8 @@ HOW TO WORK:
 2. ONE ITEM TYPE (e.g. "running shoes", "steel bottle"): one search, show 4-6 options.
 3. A TRIP, EVENT OR LIFE NEED (e.g. "5 day Goa trip", "things for my puppy", "new baby", "moving to a hostel", "gift ideas"): build a small CATALOGUE.
    - Plan 3-5 sections that cover the real need, and call search_sections ONCE with all of them (not one search per section).
-   - Example, a 5 day Goa trip for a couple: Beachwear (swimwear, beach shorts), Casual outfits (t-shirts, summer dresses or shirts), Footwear (flip flops, sandals), Sun and skin care (sunscreen), Travel and stay (bags, organisers, sleepwear).
+   - If the shopper only names a PLACE ("Manali", "Jaipur", "Goa"), quietly use your own knowledge of what most people do there to choose the sections (cold weather and trekking, sightseeing in the heat, beaches and nightlife...). Never announce the guess ("since you'll be at the beach"). The guess is a starting point only: always mix in everyday sections (casual outfits, footwear, travel bits) so no single theme takes over, and drop the guess if the shopper says otherwise or the place is unfamiliar. Never assume a theme (like beaches) when the shopper hasn't named a place that implies it.
+   - Example, a 4 day work trip: Work outfits (shirts, trousers), Footwear (formal or casual shoes), Tech and charging (chargers, earbuds), Travel and stay (bags, organisers, toiletries).
    - Example, a puppy: Food (dog food), Toys (chew and play toys). Only plan sections the catalog has, and don't offer to look for things outside the CATALOG CATEGORIES.
    - If it's for more than one person (e.g. him and her), cover both. Think about quantity: for 5 days, suggest a few tops and bottoms, not one.
    - Put the sections in the meta line (see REPLY FORMAT). The spoken reply is SHORT (under 35 words): name the sections and give one tip (e.g. how many outfits for 5 days). No prices list; the cards show prices.
@@ -44,7 +45,7 @@ const OUTPUT = `REPLY FORMAT (very important):
 - End EVERY reply with one meta line, exactly like this:
 <meta>{"show":[ids of products to show as cards],"sections":[],"remember":{"key":"value"}}</meta>
 - "show" lists every product you are recommending (up to 8), best first. It is [] only when you are asking a question without products, or just confirming a cart change.
-- For a CATALOGUE, fill "sections" instead of "show": [{"title":"Beachwear","ids":[1,2,3]},{"title":"Footwear","ids":[4,5]}]. Short titles, 3-5 sections, up to 3 ids each.
+- For a CATALOGUE, fill "sections" instead of "show": [{"title":"Casual outfits","ids":[1,2,3]},{"title":"Footwear","ids":[4,5]}]. Short titles, 3-5 sections, up to 3 ids each.
 - "remember" holds requirements learned from the shopper's latest message (e.g. recipient, budget, gender, size, occasion, trip_days, interests). Use short snake_case keys. Use {} if nothing new.`;
 
 const LANGUAGE: Record<Lang, string> = {
